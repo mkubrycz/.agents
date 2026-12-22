@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""discord-post: post a message to a Discord channel through its webhook.
+
+  discord-post [--channel general] [--username NAME] [--file PATH ...] [MESSAGE]
+
+MESSAGE comes from the arguments, or from stdin when no argument is given.
+Messages longer than 2000 characters go out as several posts, split at line
+breaks when possible. Files attach to the last post. Mentions such as
+@everyone show as text and ping nobody.
+
+The webhook URL for a channel comes from, in order:
+  1. the env var DISCORD_WEBHOOK_<CHANNEL>, for example DISCORD_WEBHOOK_GENERAL
+  2. the file ~/.config/discord-webhooks/<channel> (first line)
+
+Exit codes: 0 posted, 1 Discord refused or could not be reached, 2 bad input
+or no webhook for the channel.
+"""
+import argparse
+import json
+import mimetypes
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import uuid
+from pathlib import Path
+
+LIMIT = 2000
+CONFIG_DIR = Path.home() / ".config" / "discord-webhooks"
+USER_AGENT = "DiscordBot (https://discord.com/developers/docs, 1.0) discord-post"
+CHANNEL_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+WEBHOOK_PATH_RE = re.compile(r"^/api/(?:v\d+/)?webhooks/[0-9]+/[A-Za-z0-9._-]+/?$")
+ALLOWED_WEBHOOK_HOSTS = frozenset({
+    "discord.com",
+    "discordapp.com",
+    "ptb.discord.com",
+    "canary.discord.com",
+})
+
+
+def die(msg: str, code: int = 2) -> None:
+    sys.stderr.write(f"discord-post: {msg}\n")
+    sys.exit(code)
+
+
+def validate_channel(channel: str) -> str:
+    if not CHANNEL_RE.fullmatch(channel):
+        die(
+            f"invalid channel name '{channel}': "
+            "use letters, digits, '.', '_' or '-' (starting with a letter or digit)."
+        )
+    return channel
+
+
+def validate_webhook_url(url: str) -> str:
+    parsed = urllib.parse.urlparse(url)
+    host = (parsed.hostname or "").lower()
+    if (
+        parsed.scheme != "https"
+        or host not in ALLOWED_WEBHOOK_HOSTS
+        or parsed.username is not None
+        or parsed.password is not None
+        or not WEBHOOK_PATH_RE.fullmatch(parsed.path)
+    ):
+        die("webhook URL must be an https://discord.com/api/webhooks/<id>/<token> URL")
+    return url
+
+
+def webhook_url(channel: str) -> str:
+    validate_channel(channel)
+    env = os.environ.get("DISCORD_WEBHOOK_" + channel.upper().replace("-", "_").replace(".", "_"))
+    if env:
+        return validate_webhook_url(env.strip())
+    config_root = CONFIG_DIR.resolve()
+    path = (CONFIG_DIR / channel).resolve()
+    if path.parent != config_root:
+        die(f"invalid channel name '{channel}'")
+    if path.is_file():
+        line = path.read_text().strip().splitlines()
+        if line:
+            return validate_webhook_url(line[0].strip())
+    known = sorted(p.name for p in CONFIG_DIR.glob("*")) if CONFIG_DIR.is_dir() else []
+    die(
+        f"no webhook for channel '{channel}'. "
+        f"Put the URL in {CONFIG_DIR / channel} (chmod 600). Known channels: {', '.join(known) or 'none'}"
+    )
+
+
+def split(text: str) -> list[str]:
+    chunks = []
+    while len(text) > LIMIT:
+        cut = text.rfind("\n", 0, LIMIT)
+        if cut <= 0:
+            cut = text.rfind(" ", 0, LIMIT)
+        if cut <= 0:
+            cut = LIMIT
+        chunks.append(text[:cut].rstrip())
+        text = text[cut:].lstrip("\n")
+    if text.strip():
+        chunks.append(text)
+    return chunks
+
+
+def multipart(payload: dict, files: list[Path]) -> tuple[bytes, str]:
+    boundary = uuid.uuid4().hex
+    parts = [
+        f'--{boundary}\r\nContent-Disposition: form-data; name="payload_json"\r\n'
+        f"Content-Type: application/json\r\n\r\n".encode()
+        + json.dumps(payload).encode()
+        + b"\r\n"
+    ]
+    for i, path in enumerate(files):
+        ctype = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+        parts.append(
+            f'--{boundary}\r\nContent-Disposition: form-data; name="files[{i}]"; '
+            f'filename="{path.name}"\r\nContent-Type: {ctype}\r\n\r\n'.encode()
+            + path.read_bytes()
+            + b"\r\n"
+        )
+    parts.append(f"--{boundary}--\r\n".encode())
+    return b"".join(parts), f"multipart/form-data; boundary={boundary}"
+
+
+def send(url: str, payload: dict, files: list[Path]) -> dict:
+    if files:
+        body, ctype = multipart(payload, files)
+    else:
+        body, ctype = json.dumps(payload).encode(), "application/json"
+    sep = "&" if "?" in url else "?"
+    for _ in range(3):
+        req = urllib.request.Request(
+            url + sep + "wait=true",
+            data=body,
+            headers={"Content-Type": ctype, "User-Agent": USER_AGENT},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return json.loads(resp.read() or b"{}")
+        except urllib.error.HTTPError as err:
+            detail = err.read().decode(errors="replace")
+            if err.code == 429:
+                time.sleep(float(json.loads(detail or "{}").get("retry_after", 1)) + 0.2)
+                continue
+            die(f"HTTP {err.code}: {detail}", 1)
+        except urllib.error.URLError as err:
+            die(f"cannot reach Discord: {err.reason}", 1)
+    die("rate limited three times, gave up", 1)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Post a message to Discord via webhook.")
+    ap.add_argument("message", nargs="*", help="message text; stdin when omitted")
+    ap.add_argument("--channel", default="general", help="webhook name (default: general)")
+    ap.add_argument("--username", help="display name for this post")
+    ap.add_argument("--file", action="append", default=[], type=Path, help="attach a file")
+    args = ap.parse_args()
+
+    text = " ".join(args.message) if args.message else sys.stdin.read()
+    for f in args.file:
+        if not f.is_file():
+            die(f"no such file: {f}")
+    chunks = split(text.strip())
+    if not chunks and not args.file:
+        die("empty message")
+    chunks = chunks or [""]
+
+    url = webhook_url(args.channel)
+    for i, chunk in enumerate(chunks):
+        payload = {"content": chunk, "allowed_mentions": {"parse": []}}
+        if args.username:
+            payload["username"] = args.username
+        last = i == len(chunks) - 1
+        result = send(url, payload, args.file if last else [])
+        print(f"posted message {result.get('id', '?')} to #{args.channel}")
+
+
+if __name__ == "__main__":
+    main()

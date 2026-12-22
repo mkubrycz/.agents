@@ -1,0 +1,23 @@
+{
+  "name": "pi-agent-browser-local",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pi extension that wraps the local agent-browser CLI for unauthenticated browser automation",
+  "keywords": [
+    "pi-package",
+    "pi",
+    "agent-browser",
+    "browser-automation"
+  ],
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-ai": "*",
+    "@sinclair/typebox": "*"
+  },
+  "pi": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

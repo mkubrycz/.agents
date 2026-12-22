@@ -1,0 +1,5 @@
+interface:
+  display_name: "Reframe"
+  short_description: "Learn expert terms and rewrite a project description"
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+[ "${AGENTS_SYNC_PULL:-}" = 1 ] && exit 0
+[ "${1:-}" = rebase ] || exit 0
+TOP=$(git rev-parse --show-toplevel)
+TOP=$(cd "$TOP" && pwd -P)
+. "$TOP/lib/lib.sh"
+if ! is_canonical_checkout "$TOP"; then
+  echo "skipping install.sh in non-canonical checkout: $TOP" >&2
+  exit 0
+fi
+exec "$TOP/install.sh"

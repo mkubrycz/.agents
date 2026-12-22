@@ -1,0 +1,5 @@
+interface:
+  display_name: "No Prose"
+  short_description: "Encode enforceable agent prose in code and ablate the rest"
+policy:
+  allow_implicit_invocation: false

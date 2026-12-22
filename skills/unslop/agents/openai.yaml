@@ -1,0 +1,5 @@
+interface:
+  display_name: "Unslop"
+  short_description: "Edit text to cut AI tells"
+policy:
+  allow_implicit_invocation: true
