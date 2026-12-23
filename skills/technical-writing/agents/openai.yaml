@@ -1,2 +1,5 @@
+interface:
+  display_name: "Technical Writing"
+  short_description: "Write, edit, or review technical docs, RFCs, PRs, and commits"
 policy:
   allow_implicit_invocation: true
