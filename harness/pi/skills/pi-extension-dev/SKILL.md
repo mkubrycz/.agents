@@ -1,6 +1,6 @@
 ---
 name: pi-extension-dev
-description: Use for Pi extensions, themes, prompt templates, custom tools, TUI components, or SDK integrations. Use writing-for-agents for skill prose and structure.
+description: Use for Pi extensions, themes, prompt templates, custom tools, TUI components, or SDK integrations. Use writing-agent-instructions for skill prose and structure.
 ---
 
 # Pi Extension Development
