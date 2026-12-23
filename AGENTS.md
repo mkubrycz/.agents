@@ -22,9 +22,6 @@ When an image-generation tool is available and an illustration (a mechanical or 
 
 ## Guidance
 
-- Local working files: [local work artifacts](~/.agents/modules/local-work-artifacts.md).
+- Local working files: keep working material (notes, plans, research, prototypes, QA evidence, handoffs) in `<project-root>/.scratch/<effort>/` and ensure `.scratch/` is gitignored (prefer a local Git exclude over editing `.gitignore`). When the work finishes, delete the effort's scratch files and remove empty directories up through `.scratch/`, unless the user asks to keep them or an active handoff needs them.
 - Coding decisions: [engineering principles](~/.agents/modules/engineering-principles.md).
-- Specs or tickets: the project's tracker contract or [default tracker](~/.agents/modules/tracker.md).
 - Editing or merging changes to this setup: follow the [agent setup README](~/.agents/README.md), including verification after merge. Edit the source repo or its worktrees, never installed harness folders.
-- Importing or updating external skills: [import procedure](~/.agents/modules/importing-external-skills.md).
-- Creating, editing, or auditing skills or instruction files: [writing agent instructions](~/.agents/skills/writing-agent-instructions/SKILL.md).
