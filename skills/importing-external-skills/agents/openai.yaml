@@ -1,5 +1,5 @@
 interface:
   display_name: "Importing External Skills"
-  short_description: "Import or update external skills in ~/.agents"
+  short_description: "Import, vendor, or update external skills"
 policy:
   allow_implicit_invocation: true
