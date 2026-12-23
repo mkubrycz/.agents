@@ -1,0 +1,5 @@
+interface:
+  display_name: "Writing Agent Instructions"
+  short_description: "Write, edit, or audit agent instructions and skills"
+policy:
+  allow_implicit_invocation: true

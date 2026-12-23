@@ -25,4 +25,4 @@ Lead with the answer or recommendation. Use plain language and exact technical n
 - Specs or tickets: the project's tracker contract or [default tracker](~/.agents/modules/tracker.md).
 - Editing or merging changes to this setup: follow the [agent setup README](~/.agents/README.md), including verification after merge. Edit the source repo or its worktrees, never installed harness folders.
 - Importing or updating external skills: [import procedure](~/.agents/modules/importing-external-skills.md).
-- Writing agent instructions: [writing for agents](~/.agents/skills/writing-for-agents/SKILL.md).
+- Creating, editing, or auditing skills or instruction files: [writing agent instructions](~/.agents/skills/writing-agent-instructions/SKILL.md).
