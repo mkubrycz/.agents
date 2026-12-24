@@ -33,7 +33,7 @@ when they already cover the current diff.
 3. **Get feedback:** Use the `council` skill to verify changes before filing.
    Skip it only when the user explicitly skips review (for example "no council"
    or "skip review"), confirms the current diff is already reviewed, or
-   blocking `council` delegates are already satisfied with the current
+   all `council` delegates are already satisfied with the current
    unchanged diff in this thread. When skipped, prove any later fixes directly
    rather than starting `council`.
 4. **File the PR:** Rebase onto the latest default branch and file a real PR
