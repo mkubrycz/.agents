@@ -31,5 +31,8 @@ for G in "${roots[@]}"; do
   link_skills "$H/skills" "$AGENTS/skills" "$L/skills"
   prune_links "$G"
   prune_links "$H"
+  if [ -d "$G/antigravity-cli" ]; then
+    merge_settings "$L/settings.json" "$G/antigravity-cli/settings.json"
+  fi
   report_skills linked "$H/skills"
 done

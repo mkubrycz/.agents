@@ -134,7 +134,8 @@ merge_settings() {
   elif [ "${DRY_RUN:-0}" = 1 ]; then
     if [ "$applied" = 1 ] && [ "${FORCE_SETTINGS:-0}" != 1 ]; then echo "  drift: $live differs from the repo. --force-settings restores the repo values:"
     else echo "  would merge into $live:"; fi
-    { diff -u "$live" "$out" || true; } | sed -n "3,40p" | sed "s/^/    /"
+    local base=$live; [ -f "$live" ] || base=/dev/null
+    { diff -u "$base" "$out" || true; } | sed -n "3,40p" | sed "s/^/    /"
   else
     [ -f "$live" ] && { mkdir -p "$BACKUP_DIR"; cp "$live" "$BACKUP_DIR/$HARNESS-$(basename "$live")"; }
     cat "$out" > "$live"   # cat keeps the live file's permissions
