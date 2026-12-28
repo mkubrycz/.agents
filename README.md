@@ -19,7 +19,7 @@ A later layer adds to the one before it. On a name clash, the later layer wins.
 | Instructions | `~/.claude/CLAUDE.md` links to `harness/claude/CLAUDE.md`, which imports `AGENTS.md` | `~/.codex/AGENTS.md` links to `AGENTS.md` | `AGENTS.md` links to common, `APPEND_SYSTEM.md` links to `harness/pi/APPEND_SYSTEM.md` | `~/.vibe/AGENTS.md` links to `AGENTS.md` | `<root>/AGENTS.md` links to `AGENTS.md` |
 | Common skills | one link per skill in `~/.claude/skills` | read `~/.agents/skills` natively | read natively | read natively | one link per skill in `<root>/config/skills` |
 | Harness skills | `harness/claude/skills/` | `harness/codex/skills/` | `harness/pi/skills/` | `harness/vibe/skills/` | `harness/antigravity/skills/` |
-| Settings merged | `settings.json` | `config.toml` | `settings.json` | none | none |
+| Settings merged | `settings.json` | `config.toml` | `settings.json` | none | `antigravity-cli/settings.json` |
 
 Pi also gets `modules/` and `extensions/` from `harness/pi/`. Antigravity installs into every root that has a `config/` folder: `~/.gemini`, each `~/.t3/userdata/providers/antigravity/*`, and `$GEMINI_HOME` when set.
 

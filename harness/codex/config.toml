@@ -1,4 +1,7 @@
 personality = "pragmatic"
 
+[history]
+persistence = "save-all"
+
 [features]
 omit_skill_descriptions = false
